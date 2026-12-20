@@ -162,12 +162,13 @@ Invoice Domain
 - **Required Meta Permissions:** `instagram_basic`, `instagram_manage_comments`, `instagram_manage_messages`, `pages_show_list`, `pages_manage_engagement`.
 - **Self-Hosted Webhook Gotcha:** Meta requires a **public HTTPS callback URL** for webhooks. Expose *only* the n8n webhook route via **Cloudflare Tunnel**, reverse proxy, or **Tailscale Funnel** while keeping the rest of the ERP private on LAN/Tailscale.
 
-### D. Two Ways to Wire Multi-Platform Publishing from the ERP
-1. **Path 1 — Pure n8n Sub-Workflows *(Minimal Stack)*:**
-   - ERP Content Calendar triggers an n8n webhook → n8n fans out to native LinkedIn / YouTube / X nodes + reusable HTTP Request sub-workflows for Instagram, Threads, and Bluesky → posts live URLs and status back to the ERP. Zero extra containers.
-2. **Path 2 — n8n + Self-Hosted Postiz (`AGPL-3.0`, Docker Companion):**
-   - Run **Postiz** via Docker for 30+ networks (Instagram, TikTok, LinkedIn, Threads, Bluesky, X, etc.) with pre-built OAuth and scheduling UI. n8n pushes approved posts into Postiz's REST API, while n8n still handles **Instagram Comment-to-DM → ERP Lead** webhooks directly.
-   - *Licensing note:* Postiz is **AGPL-3.0** — great for self-hosted internal use; keep it API-separated as an optional companion if the ERP is ever offered as a closed commercial SaaS.
+### D. Multi-Platform Publishing Decision (Phase 1 vs. Phase 2+)
+- **Phase 1 Decision — Pure ERP + n8n *(Minimal Footprint)*:**
+  - ERP emits a generic `social.publish` webhook to **n8n** (~300–400 MB idle RAM, already in the stack).
+  - n8n fans out to native LinkedIn / YouTube / X nodes plus reusable HTTP Request sub-workflows for Instagram, Threads, and Bluesky, then posts live URLs and publish status back to the ERP. Zero extra containers.
+- **Phase 2+ Option — Postiz (`AGPL-3.0`) Deferred:**
+  - **Skipped for Phase 1** due to its heavy memory footprint (**~1.2–1.8 GB idle / 4–8 GB recommended RAM**, driven by mandatory Temporal + Next.js/NestJS + Postgres + Redis).
+  - Re-evaluate lighter alternatives before Phase 2; if Postiz is adopted later, run it behind an optional Docker Compose `--profile social` flag (API-separated via `n8n-nodes-postiz` / REST API, keeping the ERP free of AGPL coupling).
 
 ---
 
@@ -177,6 +178,6 @@ Invoice Domain
 | :--- | :--- | :--- |
 | Workflow Automation & AI Agents | **n8n (Self-Hosted via Docker Compose)** via REST API + Webhooks | None for self-hosted internal use (SUL; decouple if offering SaaS later) |
 | Email Marketing & Transactional | Native CRM audiences + **Resend** (default) with SMTP / Amazon SES fallback | Managed commercial API (clean adapter boundary) |
-| Social Publishing & Lead Capture | **n8n** (native LinkedIn/X/YouTube + Meta Graph API workflows for Instagram Publishing & Comment-to-DM), optional **Postiz (AGPL-3.0)** companion | Platform API terms; keep Postiz API-separated (AGPL-3.0) |
+| Social Publishing & Lead Capture | **Phase 1:** **n8n** only (native LinkedIn/X/YouTube + Meta Graph API workflows for Instagram Publishing & Comment-to-DM) via `social.publish` webhook · **Phase 2+:** Re-evaluate lighter options or optional **Postiz (AGPL-3.0)** `--profile social` | Platform API terms; keep any future Postiz API-separated |
 | Spanish Tax Compliance | Verifacti API behind `TaxComplianceProvider` | Managed commercial API (clean boundary) |
 | Call Booking | Native booking module + Google/MS/CalDAV sync | None (100% owned) |
