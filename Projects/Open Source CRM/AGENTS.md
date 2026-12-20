@@ -18,5 +18,7 @@ The product should scale smoothly from solo/self-employed operators up to SMBs (
 ## Project Notes
 
 - `Ideas.md`: Thinking-out-loud journal on deployment, privacy, onboarding, and scaling.
-- `Visual Design.md`: Visual direction (GitHub-styled aesthetic) and initial core domains (invoicing, tasks, clients, employees, projects, role-based views).
+- `Features.md`: Modular ERP/CRM scope, adaptive onboarding, agency-first MVP breakdown, RBAC/department visibility, and self-hosted vs. SaaS split.
+- `Integrations & AI.md`: Licensing and architecture analysis (Composio vs. n8n, Verifacti compliance adapter, native booking, email marketing, social media, and MCP/AI strategy).
+- `Visual Design.md`: Visual directions (GitHub-styled & Compass Minimal hybrid), UX patterns for modular/role-based views, and initial design next steps.
 - `Case Studies.md`: Design references and UI inspiration.
