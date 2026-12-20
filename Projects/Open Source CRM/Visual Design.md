@@ -24,6 +24,8 @@ This is a living design document that will grow more precise as we review refere
 
 - **Issue Tracker & Workspace Shell:** [ClickUp](https://mobbin.com/screens/4a1e7597-03a3-473c-8cd8-011e6b5de0e6?utm_source=antigravity&utm_medium=ai-assistant&utm_source_platform=mcp) (saved in [[Case Studies]]).
 - **CRM Deal Pipeline:** [Bonsai](https://mobbin.com/screens/33786fc1-3b41-4cf9-adbd-4ec3f78f3b4f?utm_source=antigravity&utm_medium=ai-assistant&utm_source_platform=mcp) (saved in [[Case Studies]]).
+- **Invoices & Retainers:** [Midday](https://mobbin.com/screens/22066dfc-a5da-4f43-9967-d1e5e6c561ee?utm_source=antigravity&utm_medium=ai-assistant&utm_source_platform=mcp), [Airwallex](https://mobbin.com/screens/a9631224-f019-48dd-8439-677a71b9eb99?utm_source=antigravity&utm_medium=ai-assistant&utm_source_platform=mcp), and [Revolut Business](https://mobbin.com/screens/b3d8f9b8-5bbe-4abf-9b5a-d1f863bc2ade?utm_source=antigravity&utm_medium=ai-assistant&utm_source_platform=mcp) (saved in [[Case Studies]]).
+- **Adaptive Workspace Onboarding:** [ClickUp](https://mobbin.com/flows/287696e0-06a1-47af-b6bb-2cc7768d357b?tab=screens&utm_source=antigravity&utm_medium=ai-assistant&utm_source_platform=mcp), [Coda](https://mobbin.com/flows/f1c442a9-d2f0-4954-98ac-1c38a979db65?tab=screens&utm_source=antigravity&utm_medium=ai-assistant&utm_source_platform=mcp), and [Notion](https://mobbin.com/flows/757b6888-6eaa-498d-9b18-c013c9a2ef4a?tab=screens&utm_source=antigravity&utm_medium=ai-assistant&utm_source_platform=mcp) (saved in [[Case Studies]]).
 
 ---
 
@@ -104,8 +106,9 @@ Because the product serves solo freelancers through multi-department SMBs (see [
 - [ ] Review the two approved screenshots in [[Case Studies]] *(once pasted in chat or exact paths shared)*.
 - [x] Pick a primary visual direction (**Direction A — GitHub Primer / Linear Precision**).
 - [x] Define baseline design tokens (font pair, monospace accent font, surface/border scale, semantic status colors, spacing scale).
-- [ ] Pull targeted Mobbin references and sketch/wireframe the 4 anchor screens:
-  1. Adaptive Onboarding Wizard
-  2. CRM Pipeline & Client Profile Drawer
-  3. Project / Jira-lite Ticket Board & List
-  4. Invoice Builder (with Verifacti QR & status indicator)
+- [x] Pull targeted Mobbin references for all 4 anchor screens:
+  1. Adaptive Onboarding Wizard → Coda + ClickUp + Notion
+  2. CRM Pipeline & Client Profile Drawer → Bonsai
+  3. Project / Jira-lite Ticket Board & List (+ Shell) → ClickUp
+  4. Invoice Builder & List (with Verifacti QR & status indicator) → Midday + Airwallex + Revolut Business
+- [ ] Build v2 interactive prototype / wireframes reflecting the locked references above.
