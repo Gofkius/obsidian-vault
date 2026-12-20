@@ -1,0 +1,12 @@
+﻿# Obsidian per-device state (prevents constant merge conflicts)
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
+.obsidian/indexeddb
+.obsidian/graph.json
+.trash/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini

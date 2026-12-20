@@ -1,0 +1,1 @@
+We are looking to create a Github styled looking CRM that covers all basic business needs such as invoicing clients, organizing what you have to do, asigning tasks, managing clients, employees, projects and role based views.
