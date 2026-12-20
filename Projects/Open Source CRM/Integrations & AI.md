@@ -6,6 +6,8 @@
 
 ## 1. Composio vs. n8n & Automation Strategy
 
+> **Current Stack Decision:** We are **sticking with self-hosted n8n** as our automation and AI-agent workflow engine (connected to the ERP via clean **REST API + Webhooks** so the ERP remains decoupled and legally clean if a Managed SaaS is ever added later). The comparison and drop-in tables below remain for architectural reference.
+
 Because this ERP will be sold as both an open-source self-hosted product **and** a commercial Managed SaaS, third-party licensing matters just as much as developer experience.
 
 ### Side-by-Side Comparison
@@ -108,23 +110,64 @@ Invoice Domain
 ## 4. Email Marketing & Deliverability
 
 - **Own the Audience & Campaign Logic:** Store lists, dynamic CRM segments, HTML/plain-text templates, sequences, opt-ins/unsubscribes, and engagement events directly inside the ERP database. That eliminates CSV syncing and keeps sales/marketing context unified.
-- **Pluggable Transport Adapters (`EmailTransport`):**
-  - *Self-Hosted:* Standard SMTP, Amazon SES, Resend, Postmark, or Mailgun via env/settings.
-  - *Managed SaaS:* Managed multi-tenant sending infrastructure with automated **SPF / DKIM / DMARC** DNS verification, bounce/complaint suppression, and domain-reputation protection.
+- **Primary Default Provider — [Resend](https://resend.com/):**
+  - Clean REST API & SDKs, React Email template support, straightforward **SPF / DKIM / DMARC** domain verification, delivery/open/click/bounce webhooks, and MCP support.
+  - **Pricing tiers to plan around:**
+    - *Free:* 3,000 transactional emails/month (100/day, 3 domains) + up to 1,000 marketing contacts.
+    - *Pro:* From ~\$20/mo for 50,000 transactional emails (10 domains, no daily cap).
+    - *Scale:* From ~\$90/mo (up to 1,000 domains — useful if ever supporting multi-tenant customer sending domains).
+    - *Marketing Broadcasts:* Billed separately by contact count (e.g., ~\$40/mo for 5,000 contacts).
+- **Subdomain Separation:** Send **transactional mail** (invoices, password resets, booking confirmations) from one subdomain (e.g., `mail.yourdomain.com`) and **marketing broadcasts** from another (e.g., `news.yourdomain.com`) so a marketing bounce spike never hurts invoice deliverability.
+- **Pluggable Fallback (`EmailTransport`):** Keep generic **SMTP** and **Amazon SES** supported alongside Resend so high-volume self-hosters are not locked into contact-tier pricing.
 
 ---
 
-## 5. Social Media Management (Pragmatic Approach)
+## 5. Social Media Workflows with n8n (Instagram & Multi-Platform)
 
-Because social APIs have strict platform policies, keep Phase 2 pragmatic:
+### A. n8n Platform Support Matrix
 
-- **Native Content Calendar & Scheduler:** Draft, review, AI-repurpose, and schedule posts directly inside the ERP using official platform APIs (**LinkedIn**, **Meta/Instagram**, **Bluesky**, and optional **X**).
-- **OAuth App Review Reality (SaaS Differentiator):**
-  - Meta and LinkedIn require verified developer apps and platform review to post on behalf of users.
-  - *Self-hosted users* can enter their own developer app credentials or publish via webhook.
-  - *Managed SaaS* can ship **pre-verified OAuth apps** for one-click connect — a natural convenience value-add that justifies hosted subscriptions.
-- **X (Twitter) API Warning:** Paid API access tiers are restrictive and expensive; treat X as an optional BYO-key connector rather than a baseline dependency.
-- **Social Lead Capture:** Let team members clip inbound DMs, comments, or profiles into CRM Leads quickly (and ingest official webhook events where platform APIs allow).
+| Platform | Built-in Native n8n Node? | How to Integrate in n8n | Key Notes / Caveats |
+| :--- | :--- | :--- | :--- |
+| **LinkedIn** | **Yes** | Native LinkedIn node | Personal profile or company page (URN) posts, images, articles |
+| **X (Twitter)** | **Yes** | Native X node | Tweets, replies, DMs — requires own X Dev app; write access usually requires a paid API tier |
+| **YouTube** | **Yes** | Native YouTube node | Video uploads & channel metadata |
+| **Facebook** | **Partial** | Generic **Facebook Graph API** node | Construct edges/parameters manually for Pages, posts, and insights |
+| **Instagram** | **No** | HTTP Request (Meta Graph API) or Postiz | Must use 3-step Container → Poll → Publish flow (see below) |
+| **Threads** | **No** | HTTP Request (Threads API) or Postiz | REST API calls using Bearer/OAuth token |
+| **TikTok** | **No** | HTTP Request (TikTok API), community node, or Postiz | OAuth app setup & video upload flow required |
+| **Bluesky** | **No** | HTTP Request (AT Protocol API) or Postiz | Lightweight REST auth & posting |
+
+### B. Instagram Outbound Publishing Workflow (Meta Graph API via n8n)
+- **Prerequisites:** **Instagram Business Account** linked to a Facebook Page, Meta Developer App, and Page Access Token.
+- **Strict 3-Step Asynchronous Flow (`Container → Wait/Poll → Publish`):**
+  1. **Create Container (`POST /{ig-user-id}/media`):** Sends the media URL and caption. For **Carousels**, first create child containers (`is_carousel_item=true`, **capped at 10 items via API** even though the mobile app allows 20; all items auto-crop to the first item's aspect ratio), then create a parent container (`media_type=CAROUSEL`, `children=[...]`). *Note:* Pass `is_ai_generated=true` **only on the parent carousel container**, never on child items.
+  2. **Poll Status (`GET /{container-id}?fields=status_code`):** Loop with an n8n **Wait node (5–10s)** until `status_code === "FINISHED"`. Required for Reels and Carousels; tight loops burn Business Use Case API rate limits.
+  3. **Publish (`POST /{ig-user-id}/media_publish`):** Publishes using the `creation_id`.
+- **Reels Specs & Rate Limits:**
+  - `9:16` aspect ratio, **5–90 seconds**, MP4/MOV (H.264 or HEVC).
+  - Rolling cap of **50–100 API-published posts per 24h** (check `GET /{ig-user-id}/content_publishing_limit`). Catch **Error Code 9** gracefully in an n8n error branch instead of retrying infinitely.
+- **Self-Hosted / Tailscale Gotcha (Media Hosting):** Meta's servers download media directly from a **public HTTPS URL**. A LAN/Tailscale-only ERP cannot pass `localhost` or private IP links — store publishable media on a public/presigned **S3 or Cloudflare R2** bucket (or a dedicated public media proxy endpoint).
+
+### C. Instagram Inbound Lead Capture Workflow (Comment-to-DM → ERP CRM)
+- **Flow:**
+  ```text
+  Meta Webhook (comments / messages)
+    → n8n Webhook Trigger (GET verify + POST events)
+    → Loop Guard (ignore self-replies) & Keyword Filter (e.g., "INFO", "QUOTE")
+    → Random Wait Node (5–15s anti-spam delay)
+    → Optional AI Personalization (OpenAI / Gemini / Ollama)
+    → Meta Graph API Auto-DM (with ERP Call Booking link) + Optional Public Reply
+    → ERP REST API (POST /api/leads with deduplication)
+  ```
+- **Required Meta Permissions:** `instagram_basic`, `instagram_manage_comments`, `instagram_manage_messages`, `pages_show_list`, `pages_manage_engagement`.
+- **Self-Hosted Webhook Gotcha:** Meta requires a **public HTTPS callback URL** for webhooks. Expose *only* the n8n webhook route via **Cloudflare Tunnel**, reverse proxy, or **Tailscale Funnel** while keeping the rest of the ERP private on LAN/Tailscale.
+
+### D. Two Ways to Wire Multi-Platform Publishing from the ERP
+1. **Path 1 — Pure n8n Sub-Workflows *(Minimal Stack)*:**
+   - ERP Content Calendar triggers an n8n webhook → n8n fans out to native LinkedIn / YouTube / X nodes + reusable HTTP Request sub-workflows for Instagram, Threads, and Bluesky → posts live URLs and status back to the ERP. Zero extra containers.
+2. **Path 2 — n8n + Self-Hosted Postiz (`AGPL-3.0`, Docker Companion):**
+   - Run **Postiz** via Docker for 30+ networks (Instagram, TikTok, LinkedIn, Threads, Bluesky, X, etc.) with pre-built OAuth and scheduling UI. n8n pushes approved posts into Postiz's REST API, while n8n still handles **Instagram Comment-to-DM → ERP Lead** webhooks directly.
+   - *Licensing note:* Postiz is **AGPL-3.0** — great for self-hosted internal use; keep it API-separated as an optional companion if the ERP is ever offered as a closed commercial SaaS.
 
 ---
 
@@ -132,10 +175,8 @@ Because social APIs have strict platform policies, keep Phase 2 pragmatic:
 
 | Capability | Approach | External License Risk |
 | :--- | :--- | :--- |
-| Visual Workflow Automation | **Activepieces CE (MIT)** or **Node-RED (Apache 2.0)** *(container-per-tenant on SaaS)* | None (avoid `packages/ee/` unless licensing Embed) |
-| External Power Automation | REST API + webhooks *(BYO n8n / Make / Zapier)* | None |
-| OAuth Vault & AI / MCP Tools | **OpenConnector (Modified Apache 2.0)** or **Activepieces CE MCP (MIT)** | Low — free inside your own SaaS (cannot resell as standalone iPaaS) |
+| Workflow Automation & AI Agents | **n8n (Self-Hosted via Docker Compose)** via REST API + Webhooks | None for self-hosted internal use (SUL; decouple if offering SaaS later) |
+| Email Marketing & Transactional | Native CRM audiences + **Resend** (default) with SMTP / Amazon SES fallback | Managed commercial API (clean adapter boundary) |
+| Social Publishing & Lead Capture | **n8n** (native LinkedIn/X/YouTube + Meta Graph API workflows for Instagram Publishing & Comment-to-DM), optional **Postiz (AGPL-3.0)** companion | Platform API terms; keep Postiz API-separated (AGPL-3.0) |
 | Spanish Tax Compliance | Verifacti API behind `TaxComplianceProvider` | Managed commercial API (clean boundary) |
 | Call Booking | Native booking module + Google/MS/CalDAV sync | None (100% owned) |
-| Email Marketing | Native CRM-linked engine + SMTP/SES/Resend adapter | None (100% owned) |
-| Social Publishing | Native scheduler + official APIs (BYO app on self-host) | Platform API terms only |
