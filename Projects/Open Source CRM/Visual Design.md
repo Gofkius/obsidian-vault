@@ -8,9 +8,9 @@ This is a living design document that will grow more precise as we review refere
 
 ## Locked-In Design Decisions
 
+- **Visual Direction:** **`Direction A — GitHub Primer / Linear Precision`** (dense, crisp `1px` hairline borders, tight `6px` radii, flat layered neutrals, monospace IDs/amounts/dates, keyboard-first ergonomics).
 - **Theme Strategy:** **Light & Dark parity** (system default) with neutral surfaces and **one crisp accent color**.
 - **Navigation Shell:** **Collapsible left sidebar** (auto-hides disabled/unauthorized modules) + **`Cmd+K` / `Ctrl+K` command palette** + **slide-over detail drawers**.
-- **Visual Direction:** Comparing interactive HTML demos of Directions **A**, **B**, and **C** before locking in the final direction.
 
 ---
 
@@ -24,7 +24,7 @@ This is a living design document that will grow more precise as we review refere
 
 ## 2. Visual Directions to Explore
 
-### Direction A — GitHub Primer / Linear Precision
+### Direction A — GitHub Primer / Linear Precision *(Locked In)*
 - **Feel:** Dense, technical, ultra-fast, tool-like.
 - **Visual Cues:** `1px` hairline borders instead of heavy drop shadows, neutral layered surfaces, monospace styling for ticket IDs / invoice numbers / currency amounts / dates, compact table rows.
 - **Interaction:** Keyboard-first (`Cmd+K` palette, quick shortcuts, inline status updates).
@@ -36,7 +36,7 @@ This is a living design document that will grow more precise as we review refere
 - **Interaction:** Guided empty states, clear primary CTAs, visual pipeline cards.
 - **Trade-off:** Very approachable for freelancers and SMB owners; slightly less dense for managing 50+ engineering tickets at once.
 
-### Direction C — Hybrid *(Recommended Starting Point)*
+### Direction C — Hybrid
 Match visual density to the task instead of forcing one density everywhere:
 - **Calm & Minimal (Compass-like):** Onboarding wizard, Owner dashboard, Client profiles, Invoice builder, Public call-booking pages, Email campaign previews.
 - **Crisp & Dense (GitHub/Linear-like):** Jira-lite ticket boards, Issue lists, Time-log tables, Settings/RBAC matrices, Audit logs.
@@ -44,7 +44,37 @@ Match visual density to the task instead of forcing one density everywhere:
 
 ---
 
-## 3. UX Patterns for Modularity & Role-Based Views
+## 3. Baseline Design Tokens (Tailwind + shadcn/ui)
+
+- **Typography:**
+  - **UI Sans:** `Inter` (with system UI fallback) for navigation, titles, labels, and body copy.
+  - **Monospace Accent:** `JetBrains Mono` / `Geist Mono` (`tabular-nums`) for issue keys (`DEV-142`), invoice numbers (`INV-2026-046`), currency amounts, dates, and Verifacti hashes.
+- **Geometry & Density:**
+  - `1px` hairline borders instead of heavy drop shadows.
+  - Border radius: `6px` (`rounded-md`) for cards, inputs, and controls; `5px` for `1px`-outlined status pills.
+  - Spacing: compact `34–38px` table rows, `12–16px` card padding, tight vertical rhythm for scanning dense data quickly.
+- **Surface & Border Tokens (Light & Dark Parity):**
+
+| Token | Light Mode | Dark Mode |
+| :--- | :--- | :--- |
+| Canvas / Background | `#F6F8FA` | `#0D1117` |
+| Sidebar | `#F0F2F5` | `#010409` |
+| Surface / Card | `#FFFFFF` | `#161B22` |
+| Border (hairline) | `#D0D7DE` | `#30363D` |
+| Primary Text | `#111827` | `#E6EDF3` |
+| Muted Text | `#57606A` | `#8B949E` |
+
+- **Accent & Semantic Status Tokens:**
+  - **Primary Accent:** `#2563EB` (Light) / `#3B82F6` (Dark) — reserved for primary actions, active nav state, links, and focus rings.
+  - **Status Pills:** Subtle tinted background + `1px` semantic border for **Success** (Paid / Verified / Done), **Warning** (Sent / In Review / Proposal Sent), **Danger** (Overdue / High / Bug), **Info** (In Progress / Discovery Call), and **Dept Accent** (e.g., Design).
+- **Keyboard-First Interactions:**
+  - `Cmd+K` / `Ctrl+K` command palette for jumps and quick actions.
+  - `Esc` closes drawers, modals, and palettes.
+  - Inline edits for status, priority, assignee, and due dates directly from list/board views.
+
+---
+
+## 4. UX Patterns for Modularity & Role-Based Views
 
 Because the product serves solo freelancers through multi-department SMBs (see [[Features]]), the UI itself must stay uncluttered:
 
@@ -64,12 +94,12 @@ Because the product serves solo freelancers through multi-department SMBs (see [
 
 ---
 
-## 4. Next Design Steps
+## 5. Next Design Steps
 
 - [ ] Review the two approved screenshots in [[Case Studies]] *(once pasted in chat or exact paths shared)*.
-- [ ] Pick a primary visual direction (**A**, **B**, or **C — Hybrid**) after reviewing the interactive HTML prototype.
-- [ ] Define baseline design tokens (font pair, monospace accent font, surface/border scale, semantic status colors, spacing scale).
-- [ ] Sketch/wireframe the 4 anchor screens:
+- [x] Pick a primary visual direction (**Direction A — GitHub Primer / Linear Precision**).
+- [x] Define baseline design tokens (font pair, monospace accent font, surface/border scale, semantic status colors, spacing scale).
+- [ ] Pull targeted Mobbin references and sketch/wireframe the 4 anchor screens:
   1. Adaptive Onboarding Wizard
   2. CRM Pipeline & Client Profile Drawer
   3. Project / Jira-lite Ticket Board & List

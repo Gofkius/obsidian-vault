@@ -83,4 +83,4 @@ Estimated idle footprint: **~900 MB – 1.3 GB RAM** (runs comfortably on a 2–
 
 - [ ] **Data access layer:** `jOOQ` vs. `Spring Data JDBC` vs. `JPA / Hibernate`
 - [ ] **Repository license:** MIT / Apache 2.0 vs. AGPL-3.0 vs. Open Core
-- [ ] **Visual design direction:** Finalize direction A / B / C in [[Visual Design]] (pending approval to inspect [[Case Studies]] screenshots)
+- [x] **Visual design direction:** Direction A — GitHub Primer / Linear Precision (locked in [[Visual Design]])
