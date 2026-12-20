@@ -2,6 +2,11 @@
 
 > Locked-in Phase 1 technical architecture for the modular open-source ERP / CRM. Ties together [[Ideas]], [[Features]], [[Integrations & AI]], and [[Visual Design]].
 
+**Repository Layout (Split Repos):**
+- `erp-backend` — Java 21+ / Spring Boot modular monolith (own repo & Docker image).
+- `erp-frontend` — Next.js / React / TypeScript web app (own repo & Docker image).
+- **Shared Contract:** Spring Boot auto-generates an **OpenAPI 3** spec (`springdoc-openapi`); `erp-frontend` consumes it via generated TypeScript clients (`openapi-typescript` / Orval).
+
 ---
 
 ## 1. Backend (Locked In)
@@ -17,14 +22,23 @@
 
 ---
 
-## 2. Database
+## 2. Frontend (Locked In)
+
+- **Framework:** **Next.js** (React + TypeScript), built with `output: "standalone"` for a lean Docker runtime image.
+- **UI & Styling:** **Tailwind CSS** + **shadcn/ui** (aligned with our GitHub / Compass Minimal tokens in [[Visual Design]], Light & Dark mode from day one).
+- **Data & Interaction Libraries:** **TanStack Query** (API caching & mutations), **TanStack Table** (dense ERP tables & inline filtering), **dnd-kit** (Kanban ticket & pipeline boards), and typed clients generated from Spring Boot's OpenAPI 3 spec.
+- **Self-Hosted Docker `.env` Pattern:** Avoid baking customer URLs into build-time `NEXT_PUBLIC_*` environment variables. Proxy browser `/api/*` requests through Next.js rewrites/route handlers (or a reverse proxy such as Caddy/Nginx) to the internal `BACKEND_INTERNAL_URL` (`http://erp-backend:8080`) so self-hosters configure everything purely via `.env` **without rebuilding the frontend Docker image**.
+
+---
+
+## 3. Database
 
 - **Engine:** Single **PostgreSQL 16** instance.
 - **Isolation Strategy:** Shared schema with `workspace_id` and `department_id` scoping on business entities — works identically for single-org self-hosted `docker-compose` installs and future multi-tenant SaaS.
 
 ---
 
-## 3. Module Map (`Spring Modulith` Packages)
+## 4. Module Map (`Spring Modulith` Packages)
 
 Each module registers its routes, permissions, dashboard widgets, and domain events through `core`, enabling onboarding selection and safe toggle-off without data loss (see [[Features]]):
 
@@ -41,13 +55,14 @@ Each module registers its routes, permissions, dashboard widgets, and domain eve
 
 ---
 
-## 4. Phase 1 `docker-compose.yml` Stack
+## 5. Phase 1 `docker-compose.yml` Stack
 
-Estimated idle footprint: **~800 MB – 1.2 GB RAM** (runs comfortably on a 2–4 GB VPS or office LAN / Tailscale mini-PC).
+Estimated idle footprint: **~900 MB – 1.3 GB RAM** (runs comfortably on a 2–4 GB VPS or office LAN / Tailscale mini-PC).
 
 | Service | Role | Notes |
 | :--- | :--- | :--- |
-| `erp-app` | Spring Boot modular monolith (~250–400 MB idle) | Can also serve built static frontend assets or sit behind Caddy/Nginx |
+| `erp-frontend` | Next.js standalone container (~80–150 MB idle) | React + TypeScript UI; proxies `/api/*` to `BACKEND_INTERNAL_URL` |
+| `erp-backend` | Spring Boot modular monolith (~250–400 MB idle) | Java 21+ API, RBAC, outbox, Verifacti, Resend, AI/MCP |
 | `postgres` | PostgreSQL 16 (~150 MB idle) | Primary ERP datastore + Flyway migrations |
 | `n8n` | Automation & social workflows (~350–400 MB idle) | Native LinkedIn/X/YouTube nodes + Instagram Graph API & Comment-to-DM sub-workflows; connected strictly via **REST API + signed webhooks** |
 
@@ -62,9 +77,8 @@ Estimated idle footprint: **~800 MB – 1.2 GB RAM** (runs comfortably on a 2–
 
 ---
 
-## 5. Open Decisions
+## 6. Open Decisions
 
-- [ ] **Frontend framework:** React / Next.js · Vue / Nuxt · Angular · Server-rendered HTMX / Thymeleaf
 - [ ] **Data access layer:** `jOOQ` vs. `Spring Data JDBC` vs. `JPA / Hibernate`
 - [ ] **Repository license:** MIT / Apache 2.0 vs. AGPL-3.0 vs. Open Core
 - [ ] **Visual design direction:** Finalize direction A / B / C in [[Visual Design]] (pending approval to inspect [[Case Studies]] screenshots)
