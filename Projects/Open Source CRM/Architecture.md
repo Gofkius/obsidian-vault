@@ -13,7 +13,7 @@
 
 - **Language & Runtime:** **Java 21+** with **Virtual Threads** (`spring.threads.virtual.enabled=true`) for simple, high-concurrency I/O.
 - **Framework:** **Spring Boot** + **Spring Modulith** (modular monolith — single deployable artifact with enforced module boundaries, per-workspace feature toggles, and a built-in **transactional event outbox** for reliable webhook/email delivery).
-- **Security & Access Control:** **Spring Security** with RBAC + `workspace_id` and `department_id` scoping so roles/departments strictly govern visibility across API endpoints, views, and AI tool calls.
+- **Security & Access Control:** **Spring Security** (`spring-boot-starter-oauth2-resource-server`) verifying asymmetric `RS256` JWTs from `AUTH_JWKS_URI` (`http://erp-frontend:3000/api/auth/jwks`). All ERP **RBAC, roles, `workspace_id`, and `department_id` scoping live in Spring Boot + PostgreSQL** — including active/disabled membership checks paired with short-lived JWTs so disabling an employee revokes access promptly. Because the backend depends only on standard JWKS, swapping identity providers later (custom Spring auth, Keycloak, Authentik, or Clerk) requires zero changes to ERP domain modules.
 - **Migrations:** **Flyway** for versioned, repeatable PostgreSQL schema migrations.
 - **API Contract:** `springdoc-openapi` auto-generates an OpenAPI spec to feed typed frontend clients (`openapi-typescript` / Orval).
 - **AI & MCP:** **Spring AI** with provider adapters (OpenAI, Anthropic, Gemini, local Ollama/vLLM) and native MCP server/client support.
@@ -27,6 +27,7 @@
 - **Framework:** **Next.js** (React + TypeScript), built with `output: "standalone"` for a lean Docker runtime image.
 - **UI & Styling:** **Tailwind CSS** + **shadcn/ui** (aligned with our GitHub / Compass Minimal tokens in [[Visual Design]], Light & Dark mode from day one).
 - **Data & Interaction Libraries:** **TanStack Query** (API caching & mutations), **TanStack Table** (dense ERP tables & inline filtering), **dnd-kit** (Kanban ticket & pipeline boards), and typed clients generated from Spring Boot's OpenAPI 3 spec.
+- **Authentication (Locked In — 100% Self-Hosted):** **Better Auth (MIT)** running inside `erp-frontend`, backed by PostgreSQL (zero extra Docker containers, full LAN/Tailscale privacy). Provides audited email/password, 2FA/TOTP, Passkeys, rate limiting, and **Resend** verification/reset emails. Enable its built-in `jwt()` plugin (`RS256` + automatic key rotation) to expose `/api/auth/jwks` for Spring Boot. *Swappable later:* can migrate to custom Spring Security auth or enterprise OIDC/Clerk behind the same JWKS boundary.
 - **Self-Hosted Docker `.env` Pattern:** Avoid baking customer URLs into build-time `NEXT_PUBLIC_*` environment variables. Proxy browser `/api/*` requests through Next.js rewrites/route handlers (or a reverse proxy such as Caddy/Nginx) to the internal `BACKEND_INTERNAL_URL` (`http://erp-backend:8080`) so self-hosters configure everything purely via `.env` **without rebuilding the frontend Docker image**.
 
 ---
@@ -34,6 +35,7 @@
 ## 3. Database
 
 - **Engine:** Single **PostgreSQL 16** instance.
+- **Schema Separation:** Keep **Better Auth** identity tables isolated in an `auth` schema (or cleanly prefixed tables) separate from Spring Boot / **Flyway** domain tables so migrations never collide.
 - **Isolation Strategy:** Shared schema with `workspace_id` and `department_id` scoping on business entities — works identically for single-org self-hosted `docker-compose` installs and future multi-tenant SaaS.
 
 ---
@@ -61,8 +63,8 @@ Estimated idle footprint: **~900 MB – 1.3 GB RAM** (runs comfortably on a 2–
 
 | Service | Role | Notes |
 | :--- | :--- | :--- |
-| `erp-frontend` | Next.js standalone container (~80–150 MB idle) | React + TypeScript UI; proxies `/api/*` to `BACKEND_INTERNAL_URL` |
-| `erp-backend` | Spring Boot modular monolith (~250–400 MB idle) | Java 21+ API, RBAC, outbox, Verifacti, Resend, AI/MCP |
+| `erp-frontend` | Next.js standalone container (~80–150 MB idle) | React + TS UI, **Better Auth** (`/api/auth/jwks`), proxies `/api/*` to `BACKEND_INTERNAL_URL` |
+| `erp-backend` | Spring Boot modular monolith (~250–400 MB idle) | Java 21+ API, **Spring Security JWKS resource server**, RBAC, outbox, Verifacti, Resend, AI/MCP |
 | `postgres` | PostgreSQL 16 (~150 MB idle) | Primary ERP datastore + Flyway migrations |
 | `n8n` | Automation & social workflows (~350–400 MB idle) | Native LinkedIn/X/YouTube nodes + Instagram Graph API & Comment-to-DM sub-workflows; connected strictly via **REST API + signed webhooks** |
 
