@@ -111,4 +111,4 @@ Because the product serves solo freelancers through multi-department SMBs (see [
   2. CRM Pipeline & Client Profile Drawer → Bonsai
   3. Project / Jira-lite Ticket Board & List (+ Shell) → ClickUp
   4. Invoice Builder & List (with Verifacti QR & status indicator) → Midday + Airwallex + Revolut Business
-- [ ] Build v2 interactive prototype / wireframes reflecting the locked references above.
+- [x] Build v2 interactive prototype / wireframes reflecting the locked references above.
