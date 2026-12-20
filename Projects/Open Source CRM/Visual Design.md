@@ -6,11 +6,19 @@ This is a living design document that will grow more precise as we review refere
 
 ---
 
+## Locked-In Design Decisions
+
+- **Theme Strategy:** **Light & Dark parity** (system default) with neutral surfaces and **one crisp accent color**.
+- **Navigation Shell:** **Collapsible left sidebar** (auto-hides disabled/unauthorized modules) + **`Cmd+K` / `Ctrl+K` command palette** + **slide-over detail drawers**.
+- **Visual Direction:** Comparing interactive HTML demos of Directions **A**, **B**, and **C** before locking in the final direction.
+
+---
+
 ## 1. Design Thesis & References
 
 - **Primary Tone:** Developer-grade clarity and speed inspired by **GitHub** (clean structure, crisp hairline borders, understated color reserved for status/meaning, great dark mode).
 - **Case Study Reference:** Compass — Minimal CRM Design Kit (see [[Case Studies]]). Clean, minimal layouts with 10 light and 10 dark screens tailored for clients, projects, and tasks.
-- **Pending Reference Review:** Two screenshots linked in [[Case Studies]] (`Pasted image 20261129214612.png` and `Pasted image 20261129214636.png`) have **not** been inspected yet pending explicit user approval.
+- **Screenshot Reference Status:** User approved reading the two screenshots linked in [[Case Studies]] (`Pasted image 20261129214612.png` and `Pasted image 20261129214636.png`); awaiting the user to paste them in chat or share their exact file paths so we stay strictly inside `Open Source CRM`.
 
 ---
 
@@ -58,8 +66,8 @@ Because the product serves solo freelancers through multi-department SMBs (see [
 
 ## 4. Next Design Steps
 
-- [ ] Review the two screenshots in [[Case Studies]] *(once user approves reading external vault attachments)*.
-- [ ] Pick a primary visual direction (**A**, **B**, or **C — Hybrid**).
+- [ ] Review the two approved screenshots in [[Case Studies]] *(once pasted in chat or exact paths shared)*.
+- [ ] Pick a primary visual direction (**A**, **B**, or **C — Hybrid**) after reviewing the interactive HTML prototype.
 - [ ] Define baseline design tokens (font pair, monospace accent font, surface/border scale, semantic status colors, spacing scale).
 - [ ] Sketch/wireframe the 4 anchor screens:
   1. Adaptive Onboarding Wizard
