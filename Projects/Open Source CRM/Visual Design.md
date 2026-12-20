@@ -8,9 +8,9 @@ This is a living design document that will grow more precise as we review refere
 
 ## Locked-In Design Decisions
 
-- **Visual Direction:** **`Direction A — GitHub Primer / Linear Precision`** (dense, crisp `1px` hairline borders, tight `6px` radii, flat layered neutrals, monospace IDs/amounts/dates, keyboard-first ergonomics).
+- **Primary Visual Anchor:** **ClickUp** (workspace shell, issue tracker, status-grouped lists) + **Bonsai** (agency CRM deal pipeline cards & column totals) paired with GitHub hairline surfaces.
 - **Theme Strategy:** **Light & Dark parity** (system default) with neutral surfaces and **one crisp accent color**.
-- **Navigation Shell:** **Collapsible left sidebar** (auto-hides disabled/unauthorized modules) + **`Cmd+K` / `Ctrl+K` command palette** + **slide-over detail drawers**.
+- **Navigation Shell:** **Two-tier left navigation** (narrow far-left module icon rail that hides disabled/unauthorized modules + collapsible contextual sidebar for `Inbox`, `My Tasks`, and department-scoped `Spaces` with lock icons for private spaces), top global `Search ⌘K` + `Ask` AI trigger, multi-view project tabs (`List`, `Board`, `Table`, `Workload`, `Overview`), and **slide-over detail drawers**.
 
 ---
 
@@ -19,6 +19,11 @@ This is a living design document that will grow more precise as we review refere
 - **Primary Tone:** Developer-grade clarity and speed inspired by **GitHub** (clean structure, crisp hairline borders, understated color reserved for status/meaning, great dark mode).
 - **Case Study Reference:** Compass — Minimal CRM Design Kit (see [[Case Studies]]). Clean, minimal layouts with 10 light and 10 dark screens tailored for clients, projects, and tasks.
 - **Screenshot Reference Status:** User approved reading the two screenshots linked in [[Case Studies]] (`Pasted image 20261129214612.png` and `Pasted image 20261129214636.png`); awaiting the user to paste them in chat or share their exact file paths so we stay strictly inside `Open Source CRM`.
+
+### Selected Mobbin References
+
+- **Issue Tracker & Workspace Shell:** [ClickUp](https://mobbin.com/screens/4a1e7597-03a3-473c-8cd8-011e6b5de0e6?utm_source=antigravity&utm_medium=ai-assistant&utm_source_platform=mcp) (saved in [[Case Studies]]).
+- **CRM Deal Pipeline:** [Bonsai](https://mobbin.com/screens/33786fc1-3b41-4cf9-adbd-4ec3f78f3b4f?utm_source=antigravity&utm_medium=ai-assistant&utm_source_platform=mcp) (saved in [[Case Studies]]).
 
 ---
 
