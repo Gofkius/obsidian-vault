@@ -19,6 +19,7 @@ The product should scale smoothly from solo/self-employed operators up to SMBs (
 
 - `Ideas.md`: Thinking-out-loud journal on deployment, privacy, onboarding, and scaling.
 - `Features.md`: Modular ERP/CRM scope, adaptive onboarding, agency-first MVP breakdown, RBAC/department visibility, and self-hosted vs. SaaS split.
+- `Architecture.md`: Locked-in Java 21+ / Spring Boot + Spring Modulith backend, module map, PostgreSQL strategy, and Phase 1 `docker-compose.yml` stack.
 - `Integrations & AI.md`: Licensing and architecture analysis (Composio vs. n8n, Verifacti compliance adapter, native booking, email marketing, social media, and MCP/AI strategy).
 - `Visual Design.md`: Visual directions (GitHub-styled & Compass Minimal hybrid), UX patterns for modular/role-based views, and initial design next steps.
 - `Case Studies.md`: Design references and UI inspiration.
