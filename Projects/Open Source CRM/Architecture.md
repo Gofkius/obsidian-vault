@@ -7,6 +7,11 @@
 - `erp-frontend` — Next.js / React / TypeScript web app (own repo & Docker image).
 - **Shared Contract:** Spring Boot auto-generates an **OpenAPI 3** spec (`springdoc-openapi`); `erp-frontend` consumes it via generated TypeScript clients (`openapi-typescript` / Orval).
 
+## Build Order Strategy
+
+- **Phase A — Frontend Prototype First (`erp-frontend`):** Build and iterate on the real Next.js + React + TypeScript + Tailwind + shadcn/ui interface using local mock data behind clean typed service/repository interfaces until every module, view, role/department rule, and field satisfies all real needs.
+- **Phase B — Data Model & Backend (`erp-backend`):** Once the frontend prototype stabilizes, derive the PostgreSQL **Flyway** schema, OpenAPI 3 contract, and Spring Boot + Spring Modulith backend directly from the finalized UI needs, then swap the frontend mock services for generated OpenAPI clients.
+
 ---
 
 ## 1. Backend (Locked In)
@@ -81,6 +86,6 @@ Estimated idle footprint: **~900 MB – 1.3 GB RAM** (runs comfortably on a 2–
 
 ## 6. Open Decisions
 
-- [ ] **Data access layer:** `jOOQ` vs. `Spring Data JDBC` vs. `JPA / Hibernate`
+- [ ] **Data access layer:** `jOOQ` vs. `Spring Data JDBC` vs. `JPA / Hibernate` *(deferred until Phase B — after the frontend prototype stabilizes)*
 - [ ] **Repository license:** MIT / Apache 2.0 vs. AGPL-3.0 vs. Open Core
 - [x] **Visual design direction:** Direction A — GitHub Primer / Linear Precision (locked in [[Visual Design]])
